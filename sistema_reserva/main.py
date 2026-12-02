@@ -7,8 +7,16 @@ from espacios import (
     buscar_espacio_por_codigo,
     obtener_espacios_disponibles,
     obtener_tipos_de_espacio,
+    # SEMANA 2: función para guardar un espacio nuevo.
     registrar_espacio,
-    actualizar_espacio
+    # ===== INICIO SEMANA 3 =====
+    # SEMANA 3: función para actualizar un espacio existente.
+    actualizar_espacio,
+    # ===== FIN SEMANA 3 =====
+    # ===== INICIO SEMANA 4 =====
+    # SEMANA 4: función para eliminar un espacio existente.
+    eliminar_espacio
+    # ===== FIN SEMANA 4 =====
 )
 
 
@@ -58,9 +66,17 @@ def menu_principal():
     print("  2. Consultar espacio")
     print("  3. Ver espacios disponibles")
     print("  4. Ver tipos de espacios")
+    # SEMANA 2: nueva opción del menú.
     print("  5. Registrar espacio")
+    # ===== INICIO SEMANA 3 =====
+    # SEMANA 3: nueva opción del menú.
     print("  6. Actualizar espacio")
-    print("  7. Salir")
+    # ===== FIN SEMANA 3 =====
+    # ===== INICIO SEMANA 4 =====
+    # SEMANA 4: nueva opción del menú.
+    print("  7. Eliminar espacio")
+    # ===== FIN SEMANA 4 =====
+    print("  8. Salir")
     print()
 
     linea("-")
@@ -168,10 +184,18 @@ def consultar_espacio():
 
     pausa()
 
-###### NUEVA FUNCIÓN ######
+
+# SEMANA 2: pantalla, validación y registro de un espacio nuevo.
 def registrar_nuevo_espacio():
+    """
+    Solicita los datos de un espacio y lo guarda si son válidos.
+    """
+
     limpiar_pantalla()
+
     titulo("REGISTRO DE ESPACIO")
+
+    print()
 
     codigo = input("Código: ").strip()
     nombre = input("Nombre: ").strip()
@@ -180,59 +204,96 @@ def registrar_nuevo_espacio():
     ubicacion = input("Ubicación (opcional): ").strip()
 
     if codigo == "" or nombre == "" or tipo == "":
+
+        print()
         print("Código, nombre y tipo son obligatorios.")
+
         pausa()
+
         return
 
     try:
         capacidad = int(capacidad_texto)
+
     except ValueError:
+
+        print()
         print("La capacidad debe ser un número entero.")
+
         pausa()
+
         return
 
     if capacidad <= 0:
-        print("La capacidad debe ser mayor a cero.")
+
+        print()
+        print("La capacidad debe ser mayor que cero.")
+
         pausa()
+
         return
 
     if buscar_espacio_por_codigo(codigo) is not None:
+
+        print()
         print("Ya existe un espacio con ese código.")
+
         pausa()
+
         return
 
     registrado = registrar_espacio(
-        codigo, nombre, tipo, capacidad, ubicacion
+        codigo,
+        nombre,
+        tipo,
+        capacidad,
+        ubicacion
     )
+
+    print()
 
     if registrado:
         print("Espacio registrado correctamente.")
+
     else:
-        print("No se pudo registrar el espacio.")
+        print("No se pudo registrar: el código ya existe.")
 
     pausa()
-###### FIN NUEVA FUNCIÓN ######
 
-######  NUEVA FUNCIÓN 3  ######
+
+# ===== INICIO SEMANA 3 =====
+# SEMANA 3: pantalla para editar datos sin cambiar el código.
 def actualizar_datos_espacio():
+    """
+    Solicita un código y actualiza los datos editables del espacio.
+    """
+
     limpiar_pantalla()
+
     titulo("ACTUALIZACIÓN DE ESPACIO")
+
     print()
 
-    codigo = input("Código del espacio a actulizar: ").strip()
+    codigo = input("Código del espacio a actualizar: ").strip()
 
     if codigo == "":
+
         print()
         print("Debe ingresar un código.")
+
         pausa()
+
         return
 
     espacio = buscar_espacio_por_codigo(codigo)
 
     if espacio is None:
+
         print()
         print("Espacio no encontrado.")
+
         pausa()
+
         return
 
     print()
@@ -244,6 +305,7 @@ def actualizar_datos_espacio():
     capacidad_texto = input(
         f"Capacidad [{espacio['capacidad']}]: "
     ).strip()
+
     ubicacion_actual = espacio["ubicacion"] or ""
     ubicacion = input(f"Ubicación [{ubicacion_actual}]: ").strip()
 
@@ -255,19 +317,27 @@ def actualizar_datos_espacio():
 
     if capacidad_texto == "":
         capacidad = espacio["capacidad"]
+
     else:
         try:
             capacidad = int(capacidad_texto)
+
         except ValueError:
+
             print()
             print("La capacidad debe ser un número entero.")
+
             pausa()
+
             return
 
     if capacidad <= 0:
+
         print()
-        print("La capacidad debe ser mayor a cero.")
+        print("La capacidad debe ser mayor que cero.")
+
         pausa()
+
         return
 
     if ubicacion == "":
@@ -279,19 +349,86 @@ def actualizar_datos_espacio():
         tipo,
         capacidad,
         ubicacion
-    ) 
+    )
 
     print()
 
     if actualizado:
-        print("Espacio actualizado correctamente.")   
+        print("Espacio actualizado correctamente.")
+
     else:
-        print("No se pudo actualiar el espacio.")
+        print("No se pudo actualizar el espacio.")
 
-    pa
-    usa()
+    pausa()
+# ===== FIN SEMANA 3 =====
 
-###### FIN NUEVA FUNCIÓN 3 ######
+
+# ===== INICIO SEMANA 4 =====
+# SEMANA 4: pantalla de confirmación y eliminación de un espacio.
+def eliminar_datos_espacio():
+    """
+    Busca un espacio por código y lo elimina después de confirmarlo.
+    """
+
+    limpiar_pantalla()
+
+    titulo("ELIMINACIÓN DE ESPACIO")
+
+    print()
+
+    codigo = input("Código del espacio a eliminar: ").strip()
+
+    if codigo == "":
+
+        print()
+        print("Debe ingresar un código.")
+
+        pausa()
+
+        return
+
+    espacio = buscar_espacio_por_codigo(codigo)
+
+    if espacio is None:
+
+        print()
+        print("Espacio no encontrado.")
+
+        pausa()
+
+        return
+
+    print()
+    print(f"Código : {espacio['codigo']}")
+    print(f"Nombre : {espacio['nombre']}")
+    print(f"Tipo   : {espacio['tipo']}")
+    print()
+
+    confirmacion = input(
+        "¿Confirma eliminar este espacio? (S/N): "
+    ).strip().upper()
+
+    if confirmacion != "S":
+
+        print()
+        print("Eliminación cancelada.")
+
+        pausa()
+
+        return
+
+    eliminado = eliminar_espacio(espacio["codigo"])
+
+    print()
+
+    if eliminado:
+        print("Espacio eliminado correctamente.")
+
+    else:
+        print("No se pudo eliminar el espacio.")
+
+    pausa()
+# ===== FIN SEMANA 4 =====
 
 
 def listar_disponibles():
@@ -373,17 +510,26 @@ def ejecutar_sistema():
 
             listar_tipos()
 
-        ###
+        # SEMANA 2: registro de espacios desde el menú principal.
         elif opcion == "5":
+
             registrar_nuevo_espacio()
-        ###
 
-        ###
+        # ===== INICIO SEMANA 3 =====
+        # SEMANA 3: actualización de espacios desde el menú principal.
         elif opcion == "6":
-            actualizar_datos_espacio()
-        ##
 
+            actualizar_datos_espacio()
+
+        # ===== FIN SEMANA 3 =====
+        # ===== INICIO SEMANA 4 =====
+        # SEMANA 4: eliminación de espacios desde el menú principal.
         elif opcion == "7":
+
+            eliminar_datos_espacio()
+
+        # ===== FIN SEMANA 4 =====
+        elif opcion == "8":
 
             limpiar_pantalla()
 

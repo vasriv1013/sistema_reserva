@@ -1,5 +1,7 @@
-from database import obtener_conexion
 import sqlite3
+
+from database import obtener_conexion
+
 
 ESTADOS_VALIDOS = {
     "DISPONIBLE",
@@ -94,6 +96,113 @@ def buscar_espacio_por_codigo(codigo):
     return convertir_a_diccionario(fila)
 
 
+# SEMANA 2: inserción de un nuevo espacio en la base de datos.
+def registrar_espacio(codigo, nombre, tipo, capacidad, ubicacion):
+    """
+    Guarda un espacio nuevo con estado inicial DISPONIBLE.
+
+    Retorna True si el registro se guardó o False si el código ya existe.
+    """
+
+    conexion = obtener_conexion()
+    cursor = conexion.cursor()
+
+    try:
+        cursor.execute("""
+            INSERT INTO espacios (
+                codigo,
+                nombre,
+                tipo,
+                capacidad,
+                ubicacion,
+                estado
+            )
+            VALUES (?, ?, ?, ?, ?, ?)
+        """, (
+            codigo,
+            nombre,
+            tipo,
+            capacidad,
+            ubicacion,
+            "DISPONIBLE"
+        ))
+
+        conexion.commit()
+
+        return True
+
+    except sqlite3.IntegrityError:
+        return False
+
+    finally:
+        conexion.close()
+
+
+# ===== INICIO SEMANA 3 =====
+# SEMANA 3: actualización de los datos editables de un espacio.
+def actualizar_espacio(codigo, nombre, tipo, capacidad, ubicacion):
+    """
+    Actualiza un espacio existente sin modificar su código ni su estado.
+
+    Retorna True cuando se actualiza un registro y False si no existe.
+    """
+
+    conexion = obtener_conexion()
+    cursor = conexion.cursor()
+
+    cursor.execute("""
+        UPDATE espacios
+        SET
+            nombre = ?,
+            tipo = ?,
+            capacidad = ?,
+            ubicacion = ?
+        WHERE UPPER(codigo) = UPPER(?)
+    """, (
+        nombre,
+        tipo,
+        capacidad,
+        ubicacion,
+        codigo
+    ))
+
+    conexion.commit()
+
+    actualizado = cursor.rowcount > 0
+
+    conexion.close()
+
+    return actualizado
+# ===== FIN SEMANA 3 =====
+
+
+# ===== INICIO SEMANA 4 =====
+# SEMANA 4: eliminación de un espacio mediante su código.
+def eliminar_espacio(codigo):
+    """
+    Elimina un espacio existente.
+
+    Retorna True si se elimina un registro o False si no existe.
+    """
+
+    conexion = obtener_conexion()
+    cursor = conexion.cursor()
+
+    cursor.execute("""
+        DELETE FROM espacios
+        WHERE UPPER(codigo) = UPPER(?)
+    """, (codigo,))
+
+    conexion.commit()
+
+    eliminado = cursor.rowcount > 0
+
+    conexion.close()
+
+    return eliminado
+# ===== FIN SEMANA 4 =====
+
+
 def obtener_espacios_disponibles():
     """
     Obtiene únicamente espacios cuyo estado es DISPONIBLE.
@@ -127,53 +236,3 @@ def obtener_tipos_de_espacio():
         tipos.add(espacio["tipo"])
 
     return tipos
-
-# NUEVO CÓDIGO: inserción de un nuevo espacio
-# en la base de datos.
-def registrar_espacio(codigo, nombre, tipo, capacidad, ubicacion):
-    conexion = obtener_conexion()
-    cursor = conexion.cursor()
-
-    try:
-        cursor.execute("""
-            INSERT INTO espacios (
-                codigo, nombre, tipo, capacidad,
-                ubicacion, estado
-            )
-            VALUES (?,?,?,?,?,?)
-        """,(
-            codigo, nombre, tipo, capacidad, ubicacion,
-            "DISPONIBLE"
-        ))
-        conexion.commit()
-        return True
-    except sqlite3.IntegrityError:
-        return False
-    finally:
-        conexion.close()
-
-def actualizar_espacio(codigo, nombre, tipo, capacidad, ubicacion):
-    conexion  = obtener_conexion()
-    cursor = conexion.cursor()
-
-    cursor.execute("""
-        UPDATE espacios
-        SET
-            nombre = ?,
-            tipo = ?,
-            capacidad = ?,
-            ubicacion = ?
-        WHERE UPPER(codigo) = UPPER(?)
-    """,(
-        nombre,
-        tipo,
-        capacidad,
-        ubicacion,
-        codigo
-    ))
-
-    conexion.commit()
-    actualizado = cursor.rowcount > 0
-    conexion.close()
-
-    return actualizado
